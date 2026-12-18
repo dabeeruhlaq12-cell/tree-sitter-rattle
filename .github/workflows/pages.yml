@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts
+      - run: npm ci --ignore-scripts && npm rebuild tree-sitter-cli
       - name: Fetch AnTT's tree-sitter grammar
         run: |
           git clone --filter=blob:none --no-checkout https://github.com/anthropics/rattle ../rattle

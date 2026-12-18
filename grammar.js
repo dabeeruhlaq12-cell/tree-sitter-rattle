@@ -117,7 +117,6 @@ export default grammar({
     $._type,
     $._literal,
     $._literal_pattern,
-    $._declaration_statement,
     $._pattern,
   ],
 
