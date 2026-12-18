@@ -1,0 +1,74 @@
+{
+  "name": "rattle-lang",
+  "displayName": "Rattle",
+  "description": "Syntax highlighting for Rattle, Anthropic's verified Rust-like language, with AnTT highlighting inside contracts, ghost code and prove!.",
+  "version": "0.1.0",
+  "publisher": "dabeeruhlaq",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dabeeruhlaq12-cell/tree-sitter-rattle"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "rattle",
+    "antt",
+    "formal verification",
+    "anthropic",
+    "proof"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rattle",
+        "aliases": [
+          "Rattle",
+          "rattle"
+        ],
+        "extensions": [
+          ".rt"
+        ],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "antt",
+        "aliases": [
+          "AnTT",
+          "antt"
+        ],
+        "extensions": [
+          ".antt"
+        ],
+        "configuration": "./antt-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rattle",
+        "scopeName": "source.rattle",
+        "path": "./syntaxes/rattle.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.antt": "antt"
+        }
+      },
+      {
+        "language": "antt",
+        "scopeName": "source.antt",
+        "path": "./syntaxes/antt.tmLanguage.json"
+      }
+    ]
+  },
+  "scripts": {
+    "test": "node test/samples.js"
+  },
+  "devDependencies": {
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0"
+  },
+  "icon": "icon.png"
+}

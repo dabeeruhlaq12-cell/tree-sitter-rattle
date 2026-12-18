@@ -1,0 +1,8 @@
+Rattle for VS Code
+Copyright 2026 Dabeer Ul Haq. Licensed under the Apache License 2.0.
+
+This extension is not affiliated with or endorsed by Anthropic.
+
+syntaxes/antt.tmLanguage.json is copied unchanged from Anthropic's Rattle
+repository (https://github.com/anthropics/rattle, antt/editors), Copyright 2026
+Anthropic PBC, under the Apache License 2.0.
