@@ -1,0 +1,39 @@
+{
+  "grammars": [
+    {
+      "name": "rattle",
+      "camelcase": "Rattle",
+      "scope": "source.rattle",
+      "path": ".",
+      "file-types": [
+        "rt"
+      ],
+      "highlights": "queries/highlights.scm",
+      "injection-regex": "^rattle$",
+      "injections": "queries/injections.scm",
+      "locals": "queries/locals.scm",
+      "tags": "queries/tags.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "Apache-2.0",
+    "description": "Rattle grammar for tree-sitter: Anthropic's verified Rust-like language",
+    "authors": [
+      {
+        "name": "Dabeer Ul Haq"
+      }
+    ],
+    "links": {
+      "repository": "https://github.com/dabeeruhlaq12-cell/tree-sitter-rattle"
+    }
+  },
+  "bindings": {
+    "c": true,
+    "go": true,
+    "node": true,
+    "python": true,
+    "rust": true,
+    "swift": true
+  }
+}

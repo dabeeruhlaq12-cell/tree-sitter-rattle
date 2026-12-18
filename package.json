@@ -1,0 +1,66 @@
+{
+  "name": "tree-sitter-rattle",
+  "version": "0.1.0",
+  "description": "Rattle grammar for tree-sitter: Anthropic's verified Rust-like language, with its contracts, ghost code and AnTT proof text",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dabeeruhlaq12-cell/tree-sitter-rattle.git"
+  },
+  "license": "Apache-2.0",
+  "author": "Dabeer Ul Haq",
+  "type": "module",
+  "main": "bindings/node/index.js",
+  "types": "bindings/node/index.d.ts",
+  "keywords": [
+    "incremental",
+    "parsing",
+    "tree-sitter",
+    "rattle",
+    "antt",
+    "formal-verification"
+  ],
+  "files": [
+    "grammar.js",
+    "tree-sitter.json",
+    "binding.gyp",
+    "prebuilds/**",
+    "bindings/node/*",
+    "queries/*",
+    "src/**",
+    "*.wasm"
+  ],
+  "dependencies": {
+    "node-addon-api": "^8.3.1",
+    "node-gyp-build": "^4.8.4"
+  },
+  "devDependencies": {
+    "prebuildify": "^6.0.1",
+    "tree-sitter-cli": "^0.27.3"
+  },
+  "peerDependencies": {
+    "tree-sitter": "^0.25.0"
+  },
+  "peerDependenciesMeta": {
+    "tree-sitter": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "install": "node-gyp-build",
+    "prestart": "tree-sitter build --wasm",
+    "start": "tree-sitter playground",
+    "generate": "tree-sitter generate",
+    "test": "tree-sitter test",
+    "corpus": "tools/check.sh",
+    "wasm": "tree-sitter build --wasm -o out/tree-sitter-rattle.wasm",
+    "test:node": "node --test bindings/node/*_test.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./bindings/node/index.d.ts",
+      "default": "./bindings/node/index.js"
+    },
+    "./queries/*": "./queries/*",
+    "./package.json": "./package.json"
+  }
+}

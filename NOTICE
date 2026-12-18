@@ -1,0 +1,23 @@
+tree-sitter-rattle
+Copyright 2026 Dabeer Ul Haq
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project is not affiliated with or endorsed by Anthropic. Rattle and AnTT
+are Anthropic's (https://github.com/anthropics/rattle, Apache-2.0).
+
+Third-party work
+----------------
+
+grammar.js, src/scanner.c and queries/{highlights,injections,tags}.scm are
+derived from tree-sitter-rust (https://github.com/tree-sitter/tree-sitter-rust,
+version 0.24.0, commit 77a3747), Copyright (c) 2017 Maxim Sokolov and
+contributors, under the MIT License, kept in third_party/tree-sitter-rust/LICENSE.
+
+editors/vscode/syntaxes/antt.tmLanguage.json is copied unchanged from
+Anthropic's Rattle repository (antt/editors), Copyright 2026 Anthropic PBC,
+under the Apache License 2.0.
+
+tools/consistency_check.py ports the rules of
+rattle/compiler/syntax/specs/AnttText.antt from that repository, Copyright 2026
+Anthropic PBC, under the Apache License 2.0.
