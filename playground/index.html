@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattle syntax playground</title>
+<meta name="claude:search" content="An in-browser playground for tree-sitter-rattle, a parser for Anthropic's Rattle language. Type Rattle code on the left and see it highlighted, with AnTT proof text inside contracts, beside its live syntax tree. It resembles the tree-sitter playground or an online code editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#111111,#e8ebf5);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d5dcf5,#24305a);--cobalt:#1240e0;--muted:light-dark(#4a5170,#9aa4c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--cobalt);color:#fff;padding:14px max(2.5vw,16px);display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline}
+header h1{font:600 clamp(24px,3vw,34px)/1.05 "Space Grotesk",Inter,sans-serif;margin:0}
+header p{margin:0;font-size:15px;opacity:.9;flex:1 1 320px}
+header a{font-size:15px}
+</style>
+<header>
+  <h1>Rattle syntax playground</h1>
+  <p>tree-sitter-rattle parses Rattle, Anthropic's verified Rust-like language. Text in contracts is AnTT, highlighted by AnTT's own grammar.</p>
+  <a href="https://github.com/dabeeruhlaq12-cell/tree-sitter-rattle">Source</a>
+</header>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px max(2.5vw,16px);background:var(--zone);border-bottom:1px solid var(--line);font-size:14px}
+.bar label{display:flex;gap:8px;align-items:center}
+select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+select:focus-visible,textarea:focus-visible,#tree button:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
+.stat{color:var(--muted)}.stat b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.stat.bad b{color:#d0021b}
+</style>
+<div class="bar">
+  <label for="example">Example <select id="example"></select></label>
+  <span class="stat" id="s-time">Parse <b>…</b></span>
+  <span class="stat" id="s-nodes">Nodes <b>…</b></span>
+  <span class="stat" id="s-clauses">Contract clauses <b>…</b></span>
+  <span class="stat" id="s-errors">Syntax errors <b>…</b></span>
+</div>
+
+<style>
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(420px,1fr) minmax(320px,1fr)}}
+.pane{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.pane h2{font:600 13px/1 Inter,sans-serif;color:var(--muted);margin:0;padding:10px 16px;border-bottom:1px solid var(--line)}
+.editor{flex:1;min-height:0;overflow:auto}
+.layer{position:relative;min-height:100%;width:max-content;min-width:100%}
+.editor pre,.editor textarea{margin:0;padding:16px;font:14px/1.6 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;white-space:pre;tab-size:4;border:0;min-height:100%}
+.editor pre{pointer-events:none;color:var(--ink)}
+.editor textarea{position:absolute;inset:0;width:100%;height:100%;resize:none;background:transparent;color:transparent;caret-color:var(--ink);overflow:hidden}
+.editor textarea::selection{background:color-mix(in srgb,var(--cobalt) 30%,transparent)}
+#tree{flex:1;min-height:0;overflow:auto;padding:12px 16px;font:13px/1.6 "JetBrains Mono",ui-monospace,monospace;font-variant-ligatures:none;background:var(--zone)}
+#tree button{all:unset;cursor:pointer;border-radius:3px;padding:0 2px}
+#tree button:hover{background:color-mix(in srgb,var(--cobalt) 18%,transparent)}
+#tree .f{color:var(--muted)}#tree .r{color:var(--muted);font-size:12px}#tree .e{color:#d0021b;font-weight:600}
+#tree .k-contract_clause,#tree .k-antt_block,#tree .k-antt_text,#tree .k-ghost_item,#tree .k-ghost_use,#tree .k-prove_expression{color:#c2185b;font-weight:600}
+/* highlight classes: tree-sitter capture names, dots as spaces */
+.keyword{color:#5b2ad6}.keyword.contract{color:#c2185b;font-weight:600}.keyword.ghost{color:#7b52c7;font-style:italic}.keyword.modifier{color:#5b2ad6}
+.function{color:#1240e0}.function.macro{color:#0b7fae}.type{color:#0f6e6e}.type.builtin{color:#0f6e6e;font-weight:600}.type.parameter{color:#3d7f7f}
+.constructor{color:#9a6a00}.constant{color:#9a6a00}.property{color:#a0310d}.label{color:#c96d00}.attribute{color:#a0310d;font-style:italic}
+.string{color:#287d3c}.string.special{color:#1c6e7a}.escape{color:#0b7fae}.comment{color:#6b7280;font-style:italic}
+.operator{color:#7a4f00}.punctuation.special{color:#c2185b;font-weight:600}.variable.builtin{font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .keyword{color:#a98bff}}
+:root[data-theme=dark] .keyword,:root[data-theme=dark] .keyword.modifier{color:#a98bff}
+.err{text-decoration:wavy underline #d0021b}
+#status{padding:24px;color:var(--muted)}
+</style>
+<main>
+  <section class="pane">
+    <h2>Rattle source</h2>
+    <div class="editor">
+      <div class="layer">
+        <pre id="code" aria-hidden="true"></pre>
+        <textarea id="src" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Rattle source code"></textarea>
+      </div>
+    </div>
+  </section>
+  <section class="pane">
+    <h2>Syntax tree (click a node to select its text)</h2>
+    <div id="tree"><p id="status">Loading the parsers…</p></div>
+  </section>
+</main>
+
+<script type="module">
+import { Parser, Language, Query } from './web-tree-sitter.js';
+
+const EXAMPLES = {
+  'Contracts': `// Contracts say what a function does. Their text is AnTT.
+#[total]
+pub fn find(items: &[u32], key: u32) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }
+    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if items[i] == key {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+pub fn bump(count: &mut u8)
+    requires { count.old < 255 }
+    ensures { count.new ≡ count.old + 1 }
+{
+    prove! { count.old + 1 ≤ 255 };
+    *count += 1;
+}
+`,
+  'Ghost code': `ghost { from native.List use get_elem? as item_at };
+
+/// A buffer whose bytes are always valid UTF-8.
+pub struct Text {
+    bytes: Vec<u8>,
+    pub ghost is_utf8: { specs.str.is_utf8 bytes ≡ true },
+}
+
+pub trait Shows {
+    ghost shows: { Self → Option specs.fmt.Text } = { λ _. None };
+}
+
+impl Shows for Text as text_shows {}
+`,
+  'Levels and pinning': `pub trait Finish<level l> logic l {
+    fn finish(&pin mut self) -> u8;
+}
+
+pub fn call<level m, F: Fn<m>(u8) -> u8>(step: &F, x: u8) -> u8 {
+    let pin mut timer = Timer::new();
+    do {
+        step(x)
+    } finally {
+        timer.stop();
+    }
+}
+
+unsafe extern "Rattle" {
+    safe fn read() -> u8;
+}
+`,
+  'AnTT edge cases': `// Braces inside AnTT comments, strings and «names» don't end a contract.
+fn edges()
+    requires { a -- this } is in a comment
+               ≡ b }
+    ensures { "a } in a string" ≡ «a name with }» }
+    ensures { {- a block {- nested } -} comment -} ⊤ }
+{
+}
+
+// Keywords are never names in a .rt file, so this is an error:
+fn bad() {
+    let requires = 1;
+}
+`,
+};
+
+const $ = (id) => document.getElementById(id);
+const src = $('src'), code = $('code'), tree = $('tree'), pick = $('example');
+pick.innerHTML = Object.keys(EXAMPLES).map((k) => `<option>${k}</option>`).join('');
+
+const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function start() {
+  await Parser.init({ locateFile: (f) => './' + f });
+  const [rattle, antt, rq, aq] = await Promise.all([
+    Language.load('./tree-sitter-rattle.wasm'),
+    Language.load('./tree-sitter-antt.wasm'),
+    fetch('./rattle-highlights.txt').then((r) => r.text()),
+    fetch('./antt-highlights.txt').then((r) => r.text()),
+  ]);
+  const rp = new Parser(); rp.setLanguage(rattle);
+  const ap = new Parser(); ap.setLanguage(antt);
+  const rQuery = new Query(rattle, rq), aQuery = new Query(antt, aq);
+
+  // Gives each character the class of the smallest node that names it. For one
+  // node, the query's earliest pattern wins, as in tree-sitter's highlighter.
+  function paint(classes, captures, offset) {
+    captures
+      .map((c) => ({ c, len: c.node.endIndex - c.node.startIndex }))
+      .sort((a, b) => b.len - a.len || b.c.patternIndex - a.c.patternIndex)
+      .forEach(({ c }) => {
+        const name = c.name.replace(/\./g, ' ');
+        for (let i = c.node.startIndex; i < c.node.endIndex; i++) classes[offset + i] = name;
+      });
+  }
+
+  function render() {
+    const text = src.value;
+    const t0 = performance.now();
+    const t = rp.parse(text);
+    const ms = performance.now() - t0;
+    const classes = new Array(text.length).fill('');
+    paint(classes, rQuery.captures(t.rootNode), 0);
+    const errors = new Array(text.length).fill(false);
+    let nodes = 0, clauses = 0, errs = 0;
+    const walk = (n) => {
+      nodes++;
+      if (n.type === 'contract_clause') clauses++;
+      if (n.isError || n.isMissing) {
+        errs++;
+        for (let i = n.startIndex; i < Math.max(n.endIndex, n.startIndex + 1); i++) errors[i] = true;
+      }
+      if (n.type === 'antt_text') {
+        const inner = ap.parse(n.text);
+        paint(classes, aQuery.captures(inner.rootNode), n.startIndex);
+        inner.delete();
+      }
+      for (const ch of n.children) walk(ch);
+    };
+    walk(t.rootNode);
+
+    let html = '', i = 0;
+    while (i < text.length) {
+      let j = i + 1;
+      while (j < text.length && classes[j] === classes[i] && errors[j] === errors[i]) j++;
+      const cls = (classes[i] + (errors[i] ? ' err' : '')).trim();
+      const s = esc(text.slice(i, j));
+      html += cls ? `<span class="${cls}">${s}</span>` : s;
+      i = j;
+    }
+    code.innerHTML = html + '\n';
+    tree.innerHTML = treeHtml(t.rootNode);
+    $('s-time').innerHTML = `Parse <b>${ms.toFixed(2)} ms</b>`;
+    $('s-nodes').innerHTML = `Nodes <b>${nodes.toLocaleString()}</b>`;
+    $('s-clauses').innerHTML = `Contract clauses <b>${clauses}</b>`;
+    $('s-errors').innerHTML = `Syntax errors <b>${errs}</b>`;
+    $('s-errors').classList.toggle('bad', errs > 0);
+    t.delete();
+  }
+
+  function treeHtml(root) {
+    const out = [];
+    const visit = (n, field, depth) => {
+      if (!n.isNamed && !n.isMissing) return;
+      const pad = '  '.repeat(depth);
+      const kind = n.isMissing ? `MISSING ${n.type}` : n.type;
+      const cls = n.isError || n.isMissing ? 'e' : `k-${n.type}`;
+      const f = field ? `<span class="f">${esc(field)}: </span>` : '';
+      const r = `<span class="r"> [${n.startPosition.row + 1}:${n.startPosition.column + 1}]</span>`;
+      out.push(`${pad}${f}<button class="${cls}" data-s="${n.startIndex}" data-e="${n.endIndex}">${esc(kind)}</button>${r}`);
+      for (let k = 0; k < n.childCount; k++) visit(n.child(k), n.fieldNameForChild(k), depth + 1);
+    };
+    visit(root, null, 0);
+    return out.join('\n');
+  }
+
+  tree.style.whiteSpace = 'pre';
+  tree.addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    src.focus();
+    src.setSelectionRange(+b.dataset.s, +b.dataset.e);
+  });
+  let pending = 0;
+  src.addEventListener('input', () => { cancelAnimationFrame(pending); pending = requestAnimationFrame(render); });
+  src.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    e.preventDefault();
+    src.setRangeText('    ', src.selectionStart, src.selectionEnd, 'end');
+    render();
+  });
+  pick.addEventListener('change', () => { src.value = EXAMPLES[pick.value]; render(); });
+  src.value = EXAMPLES[pick.value];
+  render();
+}
+
+start().catch((err) => {
+  tree.innerHTML = '';
+  const p = document.createElement('p');
+  p.id = 'status';
+  p.textContent = 'The parsers could not load in this browser: ' + err.message;
+  tree.append(p);
+});
+</script>
+</body>
+</html>

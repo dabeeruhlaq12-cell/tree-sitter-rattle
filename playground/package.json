@@ -1,0 +1,13 @@
+{
+  "name": "tree-sitter-rattle-playground",
+  "version": "1.0.0",
+  "description": "Browser playground for tree-sitter-rattle",
+  "scripts": {
+    "build": "./build.sh"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "web-tree-sitter": "^0.27.3"
+  },
+  "private": true
+}
