@@ -1,0 +1,49 @@
+// A tour of Rattle's syntax, for checking highlighting by eye.
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+/// A buffer whose bytes are always valid UTF-8.
+pub struct Text {
+    bytes: Vec<u8>,
+    pub ghost is_utf8: { specs.str.is_utf8 bytes ≡ true },
+}
+
+pub trait Shows<level l> logic l {
+    ghost shows: { Self → Option specs.fmt.Text } = { λ _. None };
+}
+
+impl Shows for Text as text_shows {}
+
+#[total]
+pub fn find(items: &[u32], key: u32) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }
+    ensures miss { result ≡ None → (i : ℕ) → item_at items.now i ≢ Some key }
+{
+    let mut i = 0;
+    while i < items.len() {
+        if items[i] == key {
+            return Some(i);
+        }
+        i += 1;
+    }
+    None
+}
+
+pub fn bump(count: &mut u8)
+    requires { count.old < 255 }  -- AnTT comments, even with a } in them
+    ensures { count.new ≡ count.old + 1 }
+{
+    prove! { count.old + 1 ≤ 255 };
+    do {
+        *count += 1;
+    } finally {
+        log("bumped");
+    }
+}
+
+impl Fixed {
+    fn poll(&pin mut self) {
+        let pin mut timer = self.timer;
+    }
+}

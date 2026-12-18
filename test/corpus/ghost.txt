@@ -1,0 +1,93 @@
+================================================================================
+Ghost items, uses and fields
+================================================================================
+
+ghost { from native.List use get_elem? as item_at };
+
+pub struct Text {
+    bytes: Vec<u8>,
+    pub ghost is_utf8: { specs.str.is_utf8 bytes ≡ true },
+}
+
+trait Shows {
+    ghost shows: { Self → Option specs.fmt.Text } = { λ _. None };
+    ghost Value = { Unit };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (ghost_use
+    body: (antt_block
+      (antt_text)))
+  (struct_item
+    (visibility_modifier)
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        name: (field_identifier)
+        type: (generic_type
+          type: (type_identifier)
+          type_arguments: (type_arguments
+            (primitive_type))))
+      (field_declaration
+        (visibility_modifier)
+        name: (field_identifier)
+        type: (antt_block
+          (antt_text)))))
+  (trait_item
+    name: (type_identifier)
+    body: (declaration_list
+      (ghost_item
+        name: (identifier)
+        type: (antt_block
+          (antt_text))
+        value: (antt_block
+          (antt_text)))
+      (ghost_item
+        name: (identifier)
+        value: (antt_block
+          (antt_text))))))
+
+================================================================================
+Prove and do finally
+================================================================================
+
+fn f(x: u8) -> u8 {
+    prove! { x ≤ 255 };
+    do {
+        work();
+    } finally {
+        clean();
+    }
+    x
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (primitive_type)))
+    return_type: (primitive_type)
+    body: (block
+      (expression_statement
+        (prove_expression
+          body: (antt_block
+            (antt_text))))
+      (expression_statement
+        (do_finally_expression
+          body: (block
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (arguments))))
+          finally: (block
+            (expression_statement
+              (call_expression
+                function: (identifier)
+                arguments: (arguments))))))
+      (identifier))))

@@ -1,0 +1,277 @@
+================================================================================
+Levels and logic predicates
+================================================================================
+
+pub trait Finish<level l> logic l {}
+
+pub fn call<level m, F: Fn<m>(u8) -> u8>(step: fn<m>(u8) -> u8) -> u8 where m >= 1 {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (trait_item
+    (visibility_modifier)
+    name: (type_identifier)
+    type_parameters: (type_parameters
+      (level_parameter
+        name: (identifier)))
+    (where_clause
+      (logic_predicate
+        level: (identifier)))
+    body: (declaration_list))
+  (function_item
+    (visibility_modifier)
+    name: (identifier)
+    type_parameters: (type_parameters
+      (level_parameter
+        name: (identifier))
+      (type_parameter
+        name: (type_identifier)
+        bounds: (trait_bounds
+          (function_type
+            trait: (type_identifier)
+            levels: (type_arguments
+              (type_identifier))
+            parameters: (parameters
+              (primitive_type))
+            return_type: (primitive_type)))))
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (function_type
+          levels: (type_arguments
+            (type_identifier))
+          parameters: (parameters
+            (primitive_type))
+          return_type: (primitive_type))))
+    return_type: (primitive_type)
+    (where_clause
+      (level_bound
+        level: (identifier)
+        bound: (integer_literal)))
+    body: (block)))
+
+================================================================================
+Pinning
+================================================================================
+
+struct Fixed {
+    pin inner: Inner,
+    pin: u8,
+}
+
+impl Fixed {
+    fn poll(&pin mut self, other: &'a pin const Fixed) {
+        let pin mut timed = timed;
+        let r = &pin mut timed;
+    }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_item
+    name: (type_identifier)
+    body: (field_declaration_list
+      (field_declaration
+        (pin_specifier)
+        name: (field_identifier)
+        type: (type_identifier))
+      (field_declaration
+        name: (field_identifier)
+        type: (primitive_type))))
+  (impl_item
+    type: (type_identifier)
+    body: (declaration_list
+      (function_item
+        name: (identifier)
+        parameters: (parameters
+          (self_parameter
+            (pin_specifier)
+            (mutable_specifier)
+            (self))
+          (parameter
+            pattern: (identifier)
+            type: (reference_type
+              (lifetime
+                (identifier))
+              (pin_specifier)
+              type: (type_identifier))))
+        body: (block
+          (let_declaration
+            pattern: (pin_pattern
+              (pin_specifier)
+              (mutable_specifier)
+              name: (identifier))
+            value: (identifier))
+          (let_declaration
+            pattern: (identifier)
+            value: (reference_expression
+              (pin_specifier)
+              (mutable_specifier)
+              value: (identifier))))))))
+
+================================================================================
+Named and negative impls, function modifiers, extern blocks
+================================================================================
+
+impl<T> Ord for Wrapper<T> as by_value where T: Ord {}
+impl !Send for Raw {}
+unsafe extern "Rattle" {
+    safe fn read() -> u8;
+}
+final fn f() {}
+asm fn g() {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (impl_item
+    type_parameters: (type_parameters
+      (type_parameter
+        name: (type_identifier)))
+    trait: (type_identifier)
+    type: (generic_type
+      type: (type_identifier)
+      type_arguments: (type_arguments
+        (type_identifier)))
+    name: (identifier)
+    (where_clause
+      (where_predicate
+        left: (type_identifier)
+        bounds: (trait_bounds
+          (type_identifier))))
+    body: (declaration_list))
+  (impl_item
+    trait: (type_identifier)
+    type: (type_identifier)
+    body: (declaration_list))
+  (foreign_mod_item
+    (extern_modifier
+      (string_literal
+        (string_content)))
+    body: (declaration_list
+      (function_signature_item
+        (function_modifiers)
+        name: (identifier)
+        parameters: (parameters)
+        return_type: (primitive_type))))
+  (function_item
+    (function_modifiers)
+    name: (identifier)
+    parameters: (parameters)
+    body: (block))
+  (function_item
+    (function_modifiers)
+    name: (identifier)
+    parameters: (parameters)
+    body: (block)))
+
+================================================================================
+Keywords are never names
+:error
+================================================================================
+
+fn bound() {
+    let requires = 1;
+}
+
+--------------------------------------------------------------------------------
+
+
+
+================================================================================
+Contextual words are still names elsewhere
+================================================================================
+
+fn f(spec: u8, level: u8, pin: u8) -> u8 {
+    let logic = spec + level + pin;
+    logic
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (primitive_type))
+      (parameter
+        pattern: (identifier)
+        type: (primitive_type))
+      (parameter
+        pattern: (identifier)
+        type: (primitive_type)))
+    return_type: (primitive_type)
+    body: (block
+      (let_declaration
+        pattern: (identifier)
+        value: (binary_expression
+          left: (binary_expression
+            left: (identifier)
+            right: (identifier))
+          right: (identifier)))
+      (identifier))))
+
+================================================================================
+Macro rules with contracts and derive rules
+================================================================================
+
+macro_rules! counters {
+    ($($name:ident: $integer:ty, $limit:literal;)*) => {$(
+        pub fn $name(count: $integer) -> $integer
+            requires { count < $limit }
+            ensures { result ≡ count + 1 }
+        { count + 1 }
+    )*};
+    derive() ($item:item) => { builtin # derive_debug $crate::fmt };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (macro_definition
+    name: (identifier)
+    (macro_rule
+      left: (token_tree_pattern
+        (token_repetition_pattern
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier))
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier))
+          (token_binding_pattern
+            name: (metavariable)
+            type: (fragment_specifier))))
+      right: (token_tree
+        (token_repetition
+          (metavariable)
+          (token_tree
+            (identifier)
+            (metavariable))
+          (metavariable)
+          (token_tree
+            (identifier)
+            (metavariable))
+          (token_tree
+            (identifier)
+            (unicode_symbol)
+            (identifier)
+            (integer_literal))
+          (token_tree
+            (identifier)
+            (integer_literal)))))
+    (macro_rule
+      kind: (identifier)
+      left: (token_tree_pattern
+        (token_binding_pattern
+          name: (metavariable)
+          type: (fragment_specifier)))
+      right: (token_tree
+        (identifier)
+        (identifier)
+        (metavariable)
+        (identifier)))))

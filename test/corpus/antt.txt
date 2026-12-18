@@ -1,0 +1,59 @@
+================================================================================
+Braces in AnTT comments, strings and names don't count
+================================================================================
+
+fn f()
+    requires { a -- a } in a comment
+               ≡ b }
+    ensures { "a } in a string" ≡ «a name with }» }
+    ensures { {- a block {- nested } -} comment -} ⊤ }
+    ensures { record { field = b'}' } }
+;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_signature_item
+    name: (identifier)
+    parameters: (parameters)
+    contract: (contract
+      (contract_clause
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text))))))
+
+================================================================================
+Empty AnTT block
+================================================================================
+
+fn f() ensures {} {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    name: (identifier)
+    parameters: (parameters)
+    contract: (contract
+      (contract_clause
+        body: (antt_block)))
+    body: (block)))
+
+================================================================================
+An AnTT line comment that swallows the closing brace
+:error
+================================================================================
+
+fn f() { prove! { -- }} 1 }
+
+--------------------------------------------------------------------------------
+
+

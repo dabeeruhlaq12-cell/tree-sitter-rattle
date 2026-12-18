@@ -1,0 +1,202 @@
+================================================================================
+Requires and ensures
+================================================================================
+
+#[total]
+pub fn at(&self, index: usize) -> &T
+    requires { index < length self.now }
+    ensures { specs.IsAt self.now index result.now }
+{
+    unsafe { &*self.buffer.as_ptr().add(index) }
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (attribute_item
+    (attribute
+      (identifier)))
+  (function_item
+    (visibility_modifier)
+    name: (identifier)
+    parameters: (parameters
+      (self_parameter
+        (self))
+      (parameter
+        pattern: (identifier)
+        type: (primitive_type)))
+    return_type: (reference_type
+      type: (type_identifier))
+    contract: (contract
+      (contract_clause
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text))))
+    body: (block
+      (expression_statement
+        (unsafe_block
+          (block
+            (reference_expression
+              value: (unary_expression
+                (call_expression
+                  function: (field_expression
+                    value: (call_expression
+                      function: (field_expression
+                        value: (field_expression
+                          value: (self)
+                          field: (field_identifier))
+                        field: (field_identifier))
+                      arguments: (arguments))
+                    field: (field_identifier))
+                  arguments: (arguments
+                    (identifier)))))))))))
+
+================================================================================
+Named, framed and other clauses
+================================================================================
+
+fn find(items: &[u32], key: u32) -> Option<usize>
+    ensures hit { (i : ℕ) → result ≡ Some i → item_at items.now i ≡ Some key }
+    requires* frame { owns items }
+    ghost witness: { ℕ }
+    for "the loop" { ⊤ }
+    total_if { ⊤ }
+    panics_only_if named { ⊥ }
+    spec rows { tt }
+    always { ⊤ }
+    canceled { ⊤ }
+;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_signature_item
+    name: (identifier)
+    parameters: (parameters
+      (parameter
+        pattern: (identifier)
+        type: (reference_type
+          type: (array_type
+            element: (primitive_type))))
+      (parameter
+        pattern: (identifier)
+        type: (primitive_type)))
+    return_type: (generic_type
+      type: (type_identifier)
+      type_arguments: (type_arguments
+        (primitive_type)))
+    contract: (contract
+      (contract_clause
+        name: (identifier)
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        name: (identifier)
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        name: (identifier)
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        name: (string_literal
+          (string_content))
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        name: (identifier)
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        name: (identifier)
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text)))
+      (contract_clause
+        body: (antt_block
+          (antt_text))))))
+
+================================================================================
+Clause after a where clause with a trailing comma
+================================================================================
+
+fn take(&self) -> T
+where
+    T: Default,
+    panics_only_if { ⊤ }
+{
+    x
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    name: (identifier)
+    parameters: (parameters
+      (self_parameter
+        (self)))
+    return_type: (type_identifier)
+    (where_clause
+      (where_predicate
+        left: (type_identifier)
+        bounds: (trait_bounds
+          (type_identifier))))
+    contract: (contract
+      (contract_clause
+        body: (antt_block
+          (antt_text))))
+    body: (block
+      (identifier))))
+
+================================================================================
+Contracts on closures and async blocks
+================================================================================
+
+fn f() {
+    let g = |x: u8| -> u8 requires { x < 9 } ensures { result ≡ x + 1 } { x + 1 };
+    let h = async move ensures { ⊤ } { 1 };
+}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (function_item
+    name: (identifier)
+    parameters: (parameters)
+    body: (block
+      (let_declaration
+        pattern: (identifier)
+        value: (closure_expression
+          parameters: (closure_parameters
+            (parameter
+              pattern: (identifier)
+              type: (primitive_type)))
+          return_type: (primitive_type)
+          contract: (contract
+            (contract_clause
+              body: (antt_block
+                (antt_text)))
+            (contract_clause
+              body: (antt_block
+                (antt_text))))
+          body: (block
+            (binary_expression
+              left: (identifier)
+              right: (integer_literal)))))
+      (let_declaration
+        pattern: (identifier)
+        value: (async_block
+          contract: (contract
+            (contract_clause
+              body: (antt_block
+                (antt_text))))
+          (block
+            (integer_literal)))))))
