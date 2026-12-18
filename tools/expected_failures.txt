@@ -1,0 +1,6 @@
+# Files in Rattle's repository that are meant not to parse: tests of the
+# compiler's syntax errors. tools/compiler_agreement.py checks that the grammar
+# rejects them where the compiler does.
+rattle/tests/errors/syntax.rt
+rattle/tests/errors/tests/unread_text.rt
+rattle/tests/errors/modules/contract_words.rt
