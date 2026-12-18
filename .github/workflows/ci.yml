@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  # The commit of anthropics/rattle that the results in the README were measured on.
+  RATTLE_COMMIT: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+
+jobs:
+  verify:
+    name: Grammar, corpus and editor checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci --ignore-scripts
+      - run: pip install tree-sitter
+      - name: The committed parser matches grammar.js
+        run: npx tree-sitter generate && git diff --exit-code src/
+      - name: Fetch Rattle's .rt and .stderr files
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/anthropics/rattle ../rattle
+          cd ../rattle
+          git sparse-checkout set --no-cone '*.rt' '*.stderr'
+          git checkout "$RATTLE_COMMIT"
+      - run: npm ci
+        working-directory: editors/vscode
+      - run: tools/verify.sh ../rattle
+
+  bindings:
+    name: Bindings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Node
+        run: npm install && npm install --no-save tree-sitter@0.25 && npm run test:node
+      - name: Python
+        run: |
+          pip install . tree-sitter
+          python -c "import tree_sitter as ts, tree_sitter_rattle as r; t = ts.Parser(ts.Language(r.language())).parse(b'fn f() ensures { result } {}'); assert not t.root_node.has_error"
+      - name: Rust
+        run: cargo test
+
+  vscode:
+    name: VS Code extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && npx @vscode/vsce package --no-dependencies
+        working-directory: editors/vscode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rattle-vsix
+          path: editors/vscode/*.vsix
